@@ -26,7 +26,8 @@
     },
     "hgq": {
       "package": "com.hgq.app",
-      "published": false
+      "published": false,
+      "early_access": true
     }
   }
 }

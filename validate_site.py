@@ -332,10 +332,11 @@ def validate_css_resources(css: str) -> None:
             raise SystemExit("BAD_CSS_RESOURCE_PATH=" + link)
 
 
-def validate_prelaunch_pages(texts: dict[str, str]) -> None:
+def validate_prelaunch_pages(texts: dict[str, str], hgq_store_url: str | None = None) -> None:
     for page in ('peaksolo.html', 'peaksolo-privacy.html', 'hgq.html'):
         text = texts[page]
-        if re.search(r'\d[\d.,\s]*[€$£]|[€$£]\s*\d|play\.google\.com/store/apps/details', text):
+        checked = text.replace(f'href="{hgq_store_url}"', '') if page == 'hgq.html' and hgq_store_url else text
+        if re.search(r'\d[\d.,\s]*[€$£]|[€$£]\s*\d|play\.google\.com/store/apps/details', checked):
             raise SystemExit('UNVERIFIED_PRELAUNCH_OFFER=' + page)
     if 'Bientôt sur Android' not in texts['peaksolo.html']:
         raise SystemExit('PEAKSOLO_MISSING_PENDING')
@@ -367,10 +368,17 @@ def validate_publication_reference(config: dict, reference: dict) -> None:
         raise SystemExit("BAD_PUBLICATION_REFERENCE_SCHEMA")
     facts = reference.get("applications") or {}
     listings = config.get("store_listings") or {}
-    for key in ("convertair", "doccipher"):
+    production = {"convertair", "doccipher"}
+    hgq = listings.get("hgq") or {}
+    early_access = hgq.get("early_access") is True
+    keys = ("convertair", "doccipher", "hgq") if early_access else ("convertair", "doccipher")
+    for key in keys:
         record = facts.get(key) or {}
         listing = listings.get(key) or {}
-        if not record or record.get("published") is not True:
+        is_production = key in production
+        if not record or record.get("published") is not is_production:
+            raise SystemExit("PUBLICATION_REFERENCE_MISSING=" + key)
+        if not is_production and record.get("early_access") is not True:
             raise SystemExit("PUBLICATION_REFERENCE_MISSING=" + key)
         package = listing.get("package")
         expected_url = f"https://play.google.com/store/apps/details?id={package}"
@@ -387,11 +395,17 @@ def validate_publication_reference(config: dict, reference: dict) -> None:
             raise SystemExit("BAD_PUBLICATION_REFERENCE_DATE=" + key)
         if (not record.get("evidence") or record.get("runtime_qualification") != "NOT_CERTIFIED_BY_THIS_REFERENCE"):
             raise SystemExit("BAD_PUBLICATION_REFERENCE_SCOPE=" + key)
-        if listing.get("published") is not True:
+        if is_production and listing.get("published") is not True:
             raise SystemExit("PUBLICATION_STATE_MISMATCH=" + key)
     for key, listing in listings.items():
-        if key not in {"convertair", "doccipher"} and listing.get("published") is True:
+        if key not in production and listing.get("published") is True:
             raise SystemExit("COMING_SOON_MARKED_PUBLISHED=" + key)
+        if key != "hgq" and listing.get("early_access") is True:
+            raise SystemExit("UNVERIFIED_EARLY_ACCESS=" + key)
+        if "early_access" in listing and not isinstance(listing["early_access"], bool):
+            raise SystemExit("UNVERIFIED_EARLY_ACCESS=" + key)
+    if early_access != ((facts.get("hgq") or {}).get("early_access") is True):
+        raise SystemExit("PUBLICATION_STATE_MISMATCH=hgq")
 
 
 def validate_availability_markup(texts: dict[str, str], listings: dict) -> None:
@@ -433,7 +447,9 @@ def validate_products(config: dict, base_path: str) -> None:
     validate_publication_reference(config, json.loads(PUBLICATION_REFERENCE.read_text(encoding="utf-8")))
     # Texte décodé : l'apostrophe échappée (&#x27;) ne doit pas masquer un contrôle.
     texts = {page: html.unescape((SITE / page).read_text(encoding="utf-8")) for page in PAGES}
-    validate_prelaunch_pages(texts)
+    hgq = listings["hgq"]
+    hgq_store_url = f"https://play.google.com/store/apps/details?id={hgq['package']}" if hgq.get("early_access") else None
+    validate_prelaunch_pages(texts, hgq_store_url)
     validate_brand_teaser(texts['peaksolo.html'], 'peaksolo', base_path)
     all_text = "\n".join(texts.values())
     lowered = all_text.lower()
@@ -445,13 +461,18 @@ def validate_products(config: dict, base_path: str) -> None:
         if external:
             raise SystemExit(f"EXTERNAL_RESOURCE={page}:" + ",".join(external))
     for page in PRODUCT_PAGES + ["index.html"]:
+        if page == "hgq.html" and hgq_store_url:
+            continue
         text = texts[page]
         if 'id="noter"' not in text or "Notez-nous sur le Store" not in text or "pas de parrainage" not in text:
             raise SystemExit(f"MISSING_STORE_RATING={page}")
     for key, listing in listings.items():
         url = f"https://play.google.com/store/apps/details?id={listing['package']}"
         pages_for_key = [f"{key}.html", "index.html"]
-        if listing["published"]:
+        if key == "hgq" and hgq_store_url:
+            if f'href="{url}"' not in texts["hgq.html"]:
+                raise SystemExit("MISSING_STORE_LINK=hgq:hgq.html")
+        elif listing["published"]:
             missing = [p for p in pages_for_key if f'href="{url}"' not in texts[p]]
             if missing:
                 raise SystemExit(f"MISSING_STORE_LINK={key}:" + ",".join(missing))

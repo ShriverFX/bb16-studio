@@ -301,7 +301,11 @@ def store_listing(config: dict, key: str) -> dict:
     listing = (config.get("store_listings") or {}).get(key) or {}
     if not listing.get("package"):
         raise ValueError(f"store_listings.{key}.package manquant dans site.config.json")
-    return {"package": listing["package"], "published": listing.get("published") is True}
+    return {
+        "package": listing["package"],
+        "published": listing.get("published") is True,
+        "early_access": listing.get("early_access") is True,
+    }
 
 
 def availability_label(config: dict, key: str) -> str:
@@ -398,8 +402,7 @@ def soon_block() -> str:
 
 def product_body(key: str, config: dict) -> str:
     if key == "hgq":
-        # Deferred product: do not advertise unverified prices or gameplay.
-        return deferred_hgq_body(config)
+        return hgq_body(config)
     p = PRODUCTS[key]
     listing = store_listing(config, key)
     hero_cta = store_button(key, config, verb="get") if listing["published"] else ""
@@ -505,8 +508,16 @@ def product_body(key: str, config: dict) -> str:
 {rating_section(key, config)}'''
 
 
-def deferred_hgq_body(config: dict) -> str:
+def hgq_body(config: dict) -> str:
+    early_access = store_listing(config, "hgq")["early_access"]
+    availability = (
+        "<details class=\"faq-item\"><summary>Comment essayer HGQ ?</summary><p>Ouvre la fiche Google Play sur ton appareil Android compatible pour rejoindre l’accès anticipé.</p></details>"
+        if early_access else
+        "<details class=\"faq-item\"><summary>Quand pourrai-je installer HGQ ?</summary><p>Le lien officiel Google Play sera ajouté après la publication. Aucune date de sortie n'est annoncée ici.</p></details>"
+    )
+    ratings = "" if early_access else rating_section("hgq", config)
+    faq_heading = "Jouer à HGQ" if early_access else "Avant la sortie."
     return f'''<nav class="product-nav" aria-label="Dans cette page"><div class="container product-nav-inner"><a class="product-nav-name" href="#presentation">HGQ</a><div class="product-nav-links"><a href="#univers">L'univers</a><a href="#apercus">Aperçus</a><a href="#confidentialite">Confidentialité</a><a href="#faq">FAQ</a></div></div></nav>
 <div id="hgq-showcase"></div>
 <section class="section" id="confidentialite"><div class="container prose"><p class="eyebrow">Confidentialité et compte</p><h2>Les informations utiles avant de jouer.</h2><p>HGQ utilise des services en ligne. Ses politiques détaillent les données de compte et de jeu, les achats, les publicités et les services tiers.</p><div class="actions"><a class="button secondary" href="hgq-privacy.html">Lire la confidentialité HGQ</a><a class="button secondary" href="hgq-account-deletion.html">Lire la procédure de suppression du compte</a></div></div></section>
-<section class="section alt" id="faq"><div class="container faq"><p class="eyebrow">Questions fréquentes</p><h2>Avant la sortie.</h2><details class="faq-item"><summary>Quand pourrai-je installer HGQ ?</summary><p>Le lien officiel Google Play sera ajouté après la publication. Aucune date de sortie n'est annoncée ici.</p></details><details class="faq-item"><summary>Où seront annoncés les modes et les offres ?</summary><p>Sur cette page et dans la fiche officielle de la version publiée. Aucun achat n'est proposé sur cette présentation.</p></details><p class="meta">Une question sur le projet ? <a href="support.html">Contacter le support BB16 Studio</a>.</p></div></section>{rating_section('hgq',config)}'''
+<section class="section alt" id="faq"><div class="container faq"><p class="eyebrow">Questions fréquentes</p><h2>{faq_heading}</h2>{availability}<details class="faq-item"><summary>Où seront annoncés les modes et les offres ?</summary><p>Sur cette page et dans la fiche officielle de la version publiée. Aucun achat n'est proposé sur cette présentation.</p></details><p class="meta">Une question sur le projet ? <a href="support.html">Contacter le support BB16 Studio</a>.</p></div></section>{ratings}'''

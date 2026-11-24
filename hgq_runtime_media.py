@@ -116,14 +116,15 @@ def player(clip_id, locale, *, base="", caption=True):
     return f'<figure class="hgq-film" data-media-kind="RUNTIME_CAPTURE">{content}{text}</figure>'
 
 
-def render(locale):
+def render(locale, store_cta=""):
     copy = COPY[locale]
     clips = "".join(player(clip["id"], locale) for clip in CLIPS if clip["id"] != "trailer")
+    action = f'<div class="actions">{store_cta}</div>' if store_cta else ""
     return (
         '<section class="section hgq-moments" id="gameplay" aria-labelledby="hgq-moments-title">'
         '<div class="container"><div class="section-head">'
         f'<div><h2 id="hgq-moments-title">{escape(copy["heading"])}</h2>'
-        f'<p class="section-note">{escape(copy["note"])}</p></div></div>'
+        f'<p class="section-note">{escape(copy["note"])}</p></div>{action}</div>'
         f'<div class="hgq-film-grid">{clips}{joker_image(locale)}</div></div></section>'
     )
 

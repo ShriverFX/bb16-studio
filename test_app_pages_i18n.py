@@ -73,11 +73,24 @@ class SparseProductRouteMutationTests(unittest.TestCase):
             (original.replace('rel="canonical" href="https://bb16studio.com/hgq.html"','rel="canonical" href="https://example.org/hgq.html"'),'CANONICAL'),
             (original.replace('hreflang="en"','hreflang="de"',1),'HREFLANG'),
             (original.replace('dir="ltr"','dir="rtl"',1),'LANGUAGE_DIRECTION'),
-            (original.replace('class="status pending"','class="status"',1),'PRELAUNCH_BOUNDARY'),
+            (original.replace('class="status"','class="status pending"',1),'PRELAUNCH_BOUNDARY'),
         ]
         for text,error in cases:
             with self.subTest(error=error),self.assertRaisesRegex(ValueError,error):
                 app.validate_pages({**self.documents,'hgq.html':text},self.config)
+
+    def test_early_access_link_is_required_in_hero_and_gameplay_in_all_locales(self):
+        store_url = app.hgq_early_access_url(self.config)
+        for locale in app.page_locales('hgq'):
+            name = 'hgq.html' if locale == 'fr' else locale + '/hgq.html'
+            text = self.documents[name]
+            with self.subTest(locale=locale):
+                self.assertIn(app.hgq_showcase.EARLY_ACCESS_COPY[locale][1], text)
+                self.assertEqual(text.count(f'href="{store_url}"'), 2)
+        name = 'en/hgq.html'
+        changed = self.documents[name].replace(store_url, store_url + '.other', 1)
+        with self.assertRaisesRegex(ValueError, 'APP_PAGE_EARLY_ACCESS_LINK=' + name + ':presentation'):
+            app.validate_pages({**self.documents, name: changed}, self.config)
 
     def test_hgq_showcase_has_no_unverified_video_or_account_media(self):
         for locale in app.page_locales('hgq'):

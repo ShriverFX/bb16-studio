@@ -197,6 +197,11 @@ def decorate(tree,locale,filename,config,ui):
     for n in list(walk(tree)):
         if n.tag=='link' and n.get('rel')=='canonical': n.set('href',url(config,locale,filename))
         if n.tag=='meta' and n.get('property')=='og:url': n.set('content',url(config,locale,filename))
+        if filename=='index.html' and n.tag=='ul' and n.get('class')=='rate-list':
+            if config['store_listings']['hgq'].get('early_access') is True:
+                n.children=[child for child in n.children if not any(
+                    link.tag=='a' and link.get('href')=='/hgq.html' for link in walk(child)
+                )]
         if n.tag=='header':
             container=next((x for x in walk(n) if x.tag=='nav' and x.get('class')=='nav'),n)
             container.children.append(navigation(locale,filename,config,ui))

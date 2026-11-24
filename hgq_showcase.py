@@ -7,6 +7,15 @@ PAD_COLORS = ("blue", "green", "yellow", "red")
 PAD_MEDIA = tuple(f"assets/apps/hgq-pad-{color}.webp" for color in PAD_COLORS)
 ANSWERS = ("Shigeru Miyamoto", "Markus Persson", "Hideo Kojima", "Gabe Newell")
 
+EARLY_ACCESS_COPY = {
+    "fr": ("Accès anticipé sur Android", "Essayer sur Google Play"),
+    "en": ("Early access on Android", "Try it on Google Play"),
+    "es": ("Acceso anticipado en Android", "Probar en Google Play"),
+    "pt": ("Acesso antecipado no Android", "Experimentar no Google Play"),
+    "ja": ("Android版 早期アクセス", "Google Playで試す"),
+    "ko": ("Android 앞서 해보기", "Google Play에서 체험하기"),
+}
+
 WARMUP_COPY = {
     "fr": ("Lancer l’échauffement", "Rejouer", "Couper le son", "Activer le son", "1 / 1 · Bonne réponse", "0 / 1 · Réessaie", "Musique principale : Quartier Arcade"),
     "en": ("Start the warm-up", "Play again", "Mute sound", "Turn sound on", "1 / 1 · Correct", "0 / 1 · Try again", "Main theme: Quartier Arcade"),
@@ -81,10 +90,18 @@ COPY = {
 }
 
 
-def render(locale):
+def render(locale, store_url=None):
     (first, second, lead, status, warmup, question, correct, retry, explanation, credits,
      modes, solo, solo_copy, multi, multi_copy, jokers, joker_copy) = map(escape, COPY[locale])
     play, replay, mute, unmute, won, lost, music = map(escape, WARMUP_COPY[locale])
+    watch_class = "button"
+    status_class = "status pending"
+    store_cta = ""
+    if store_url:
+        status, label = map(escape, EARLY_ACCESS_COPY[locale])
+        status_class = "status"
+        watch_class = "button secondary"
+        store_cta = f'<a class="button store-button" href="{escape(store_url)}" rel="noopener">{label}</a>'
     options = []
     for index, name in enumerate(ANSWERS):
         answer = f"<strong>{correct}</strong> {explanation} <a href='https://www.minecraft.net/fr-fr/credits'>{credits}</a>" if index == 1 else retry
@@ -100,13 +117,13 @@ def render(locale):
       <div class="hgq-identity"><img src="assets/apps/hgq-logo-192.webp" width="192" height="212" alt=""><p class="eyebrow">BB16 Studio · Hard Gamer Quiz</p></div>
       <h1><span>{first}</span><span>{second}</span></h1>
       <p class="lede">{lead}</p>
-      <p class="hero-status"><span class="status pending">{status}</span></p>
-      <div class="actions"><a class="button" href="#gameplay">{escape(hgq_runtime_media.COPY[locale]["watch"])}</a><a class="button secondary" href="#apercus">{escape(hgq_runtime_media.COPY[locale]["try"])}</a></div>
+      <p class="hero-status"><span class="{status_class}">{status}</span></p>
+      <div class="actions">{store_cta}<a class="{watch_class}" href="#gameplay">{escape(hgq_runtime_media.COPY[locale]["watch"])}</a><a class="button secondary" href="#apercus">{escape(hgq_runtime_media.COPY[locale]["try"])}</a></div>
     </div>
     <div class="hgq-hero-film">{hgq_runtime_media.player("trailer", locale)}<p class="section-note">{escape(hgq_runtime_media.COPY[locale]["note"])}</p></div>
   </div>
 </section>
-{hgq_runtime_media.render(locale)}
+{hgq_runtime_media.render(locale, store_cta)}
 <section class="section hgq-try"><div class="container">
     <aside class="hgq-quiz" id="apercus" aria-labelledby="hgq-question" data-hgq-warmup data-state="idle"
       data-label-mute="{mute}" data-label-unmute="{unmute}" data-score-won="{won}" data-score-lost="{lost}">

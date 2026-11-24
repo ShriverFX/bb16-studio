@@ -178,7 +178,7 @@ def document(title: str, description: str, active: str, body: str, config: dict,
 PRODUCT_META = {
     "convertair": ("ConvertAir", "ConvertAir : scanner, convertir, fusionner, signer et reconnaître le texte de vos documents sur votre téléphone Android."),
     "doccipher": ("DocCipher", "DocCipher : un coffre chiffré sur votre téléphone pour vos papiers importants, sans compte ni serveur documentaire."),
-    "hgq": ("HGQ", "Hard Gamer Quiz : des duels en temps réel sur la culture jeu vidéo, bientôt sur Android."),
+    "hgq": ("HGQ", "Hard Gamer Quiz : des duels en temps réel sur la culture jeu vidéo."),
 }
 
 

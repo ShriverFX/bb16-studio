@@ -16,6 +16,21 @@
       ],
       "runtime_qualification": "NOT_CERTIFIED_BY_THIS_REFERENCE"
     },
+    "hgq": {
+      "package": "com.hgq.app",
+      "published": false,
+      "early_access": true,
+      "public_version": "2.11.15+289",
+      "public_url": "https://play.google.com/store/apps/details?id=com.hgq.app",
+      "public_checked_on": "2026-12-02",
+      "last_publication_on": "2026-11-20",
+      "console_checked_on": "2026-12-02",
+      "evidence": [
+        "00_INBOX/hgq-lancement-20261202/CHECKPOINT.md",
+        "https://play.google.com/store/apps/details?id=com.hgq.app"
+      ],
+      "runtime_qualification": "NOT_CERTIFIED_BY_THIS_REFERENCE"
+    },
     "doccipher": {
       "package": "com.bb16studio.doccipher",
       "published": true,

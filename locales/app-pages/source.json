@@ -1,7 +1,7 @@
 {
   "hgq": {
-    "1f48581cdbc6": {
-      "source": "Hard Gamer Quiz : des duels en temps réel sur la culture jeu vidéo, bientôt sur Android.",
+    "df45ab076be7": {
+      "source": "Hard Gamer Quiz : des duels en temps réel sur la culture jeu vidéo.",
       "markup": false,
       "pages": [
         "hgq.html"
@@ -154,22 +154,22 @@
         "hgq.html"
       ]
     },
-    "bc8188c8ef8c": {
-      "source": "Avant la sortie.",
+    "f027c3966ae2": {
+      "source": "Jouer à HGQ",
       "markup": true,
       "pages": [
         "hgq.html"
       ]
     },
-    "1e130c62a935": {
-      "source": "Quand pourrai-je installer HGQ ?",
+    "fb219b40da3c": {
+      "source": "Comment essayer HGQ ?",
       "markup": true,
       "pages": [
         "hgq.html"
       ]
     },
-    "274ca7645345": {
-      "source": "Le lien officiel Google Play sera ajouté après la publication. Aucune date de sortie n'est annoncée ici.",
+    "130b80ad356c": {
+      "source": "Ouvre la fiche Google Play sur ton appareil Android compatible pour rejoindre l’accès anticipé.",
       "markup": true,
       "pages": [
         "hgq.html"
@@ -196,41 +196,6 @@
         "hgq.html"
       ]
     },
-    "4c7910414e24": {
-      "source": "Notez-nous sur le Store",
-      "markup": true,
-      "pages": [
-        "hgq.html"
-      ]
-    },
-    "d1e9525aa985": {
-      "source": "Votre avis compte.",
-      "markup": true,
-      "pages": [
-        "hgq.html"
-      ]
-    },
-    "ad5431ccaa59": {
-      "source": "HGQ n'est pas encore sur Google Play. Le lien pour noter l'application apparaîtra ici dès sa publication.",
-      "markup": true,
-      "pages": [
-        "hgq.html"
-      ]
-    },
-    "dfd3f3dcd13e": {
-      "source": "Un avis honnête, rien en échange : pas de parrainage, pas de récompense.",
-      "markup": true,
-      "pages": [
-        "hgq.html"
-      ]
-    },
-    "558a7da9d4e5": {
-      "source": "Bientôt sur Google Play",
-      "markup": true,
-      "pages": [
-        "hgq.html"
-      ]
-    },
     "aa47bd083033": {
       "source": "© 2026 BB16 Studio · projets numériques indépendants",
       "markup": true,
@@ -245,6 +210,13 @@
         "hgq.html"
       ]
     },
+    "354720f7056d": {
+      "source": "Kit presse",
+      "markup": true,
+      "pages": [
+        "hgq.html"
+      ]
+    },
     "a9d1dd71ebd1": {
       "source": "Réseaux du studio",
       "markup": false,
@@ -254,13 +226,6 @@
     },
     "f692b6396268": {
       "source": "LinkedIn · fondateur",
-      "markup": true,
-      "pages": [
-        "hgq.html"
-      ]
-    },
-    "354720f7056d": {
-      "source": "Kit presse",
       "markup": true,
       "pages": [
         "hgq.html"
@@ -548,6 +513,13 @@
         "peaksolo.html"
       ]
     },
+    "354720f7056d": {
+      "source": "Kit presse",
+      "markup": true,
+      "pages": [
+        "peaksolo.html"
+      ]
+    },
     "a9d1dd71ebd1": {
       "source": "Réseaux du studio",
       "markup": false,
@@ -557,13 +529,6 @@
     },
     "f692b6396268": {
       "source": "LinkedIn · fondateur",
-      "markup": true,
-      "pages": [
-        "peaksolo.html"
-      ]
-    },
-    "354720f7056d": {
-      "source": "Kit presse",
       "markup": true,
       "pages": [
         "peaksolo.html"

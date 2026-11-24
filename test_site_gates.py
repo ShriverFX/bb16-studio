@@ -362,18 +362,21 @@ class SiteGateMutationTests(unittest.TestCase):
                 validate_site.validate_availability_markup({**texts, page: edited}, config["store_listings"])
 
     def test_prelaunch_pages_reject_offers_store_links_and_missing_peak_privacy_boundaries(self) -> None:
+        hgq_url = "https://play.google.com/store/apps/details?id=com.hgq.app"
         texts = {
             page: (validate_site.SITE / page).read_text(encoding="utf-8")
             for page in ("peaksolo.html", "peaksolo-privacy.html", "hgq.html")
         }
+        validate_site.validate_prelaunch_pages(texts, hgq_url)
         for page, text in texts.items():
             with self.subTest(page=page, mutation="price"):
                 with self.assertRaisesRegex(SystemExit, "UNVERIFIED_PRELAUNCH_OFFER=" + page):
-                    validate_site.validate_prelaunch_pages({**texts, page: text + "<p>9,99 €</p>"})
+                    validate_site.validate_prelaunch_pages({**texts, page: text + "<p>9,99 €</p>"}, hgq_url)
             with self.subTest(page=page, mutation="play_link"):
                 with self.assertRaisesRegex(SystemExit, "UNVERIFIED_PRELAUNCH_OFFER=" + page):
                     validate_site.validate_prelaunch_pages(
-                        {**texts, page: text + "https://play.google.com/store/apps/details?id=com.example"}
+                        {**texts, page: text + "https://play.google.com/store/apps/details?id=com.example"},
+                        hgq_url,
                     )
 
         for phrase in (
@@ -397,7 +400,8 @@ class SiteGateMutationTests(unittest.TestCase):
                 edited = texts["peaksolo-privacy.html"].replace(phrase, "")
                 with self.assertRaisesRegex(SystemExit, "PEAKSOLO_MISSING_BOUNDARY=" + phrase):
                     validate_site.validate_prelaunch_pages(
-                        {**texts, "peaksolo-privacy.html": edited}
+                        {**texts, "peaksolo-privacy.html": edited},
+                        hgq_url,
                     )
 
     def test_export_target_is_exactly_site_directory(self) -> None:
