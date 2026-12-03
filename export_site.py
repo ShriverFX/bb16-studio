@@ -46,6 +46,7 @@ ROOT_FILES = (
     "privacy.html",
     "peaksolo.html",
     "peaksolo-privacy.html",
+    "peaksolo-terms.html",
     "product.js",
     "robots.txt",
     "sitemap.xml",
