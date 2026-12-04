@@ -1,6 +1,6 @@
 {
   "publisher": "BB16 Studio",
-  "updated": "2026-11-18",
+  "updated": "2026-12-04",
   "contact": "bb16studio@gmail.com",
   "press_url": "https://bb16studio.com/presse.html",
   "share_image": "https://bb16studio.com/assets/branding/press-share.jpg",
@@ -24,7 +24,8 @@
       "platform": "Android",
       "privacy": "Core document processing on device; purchases use Google Play and RevenueCat",
       "media_kind": "RUNTIME_CAPTURE",
-      "capture_scope": "REUSED_DEMONSTRATION"
+      "capture_scope": "REUSED_DEMONSTRATION",
+      "icon": "https://bb16studio.com/assets/apps/convertair-icon-192.webp"
     },
     {
       "play": "https://play.google.com/store/apps/details?id=com.bb16studio.doccipher",
@@ -41,7 +42,48 @@
         "expiry dates"
       ],
       "screenshot": "https://bb16studio.com/assets/screens/doccipher/coffre.webp",
-      "media_kind": "APP_SCREENSHOT"
+      "media_kind": "APP_SCREENSHOT",
+      "icon": "https://bb16studio.com/assets/apps/doccipher-icon-192.webp"
+    },
+    {
+      "name": "PeakSolo",
+      "play": "https://play.google.com/store/apps/details?id=com.bb16studio.peaksolo",
+      "product_url": "https://bb16studio.com/peaksolo.html",
+      "icon": "https://bb16studio.com/assets/apps/peaksolo-icon-192.webp",
+      "platform": "Android",
+      "free": "Up to 5 customers, 5 quotes and 5 invoices per month; PDFs carry a \"Created with PeakSolo\" mention",
+      "premium": "PeakSolo Premium: 49,99 € per year incl. VAT (French reference price), no limits and no PDF mention; data always remains accessible",
+      "features": [
+        "customers",
+        "quotes and invoices",
+        "PDF sharing",
+        "cash flow"
+      ],
+      "privacy": "Business data stored on the device, no BB16 Studio business server; purchases use Google Play and RevenueCat",
+      "policy": "https://bb16studio.com/peaksolo-privacy.html",
+      "terms": "https://bb16studio.com/peaksolo-terms.html",
+      "presentation": "https://bb16studio.com/assets/video/peaksolo/runtime-demo-2-fr.mp4",
+      "media_kind": "RUNTIME_CAPTURE",
+      "capture_scope": "SAMPLE_DATA"
+    },
+    {
+      "name": "Hard Gamer Quiz",
+      "play": "https://play.google.com/store/apps/details?id=com.hgq.app",
+      "product_url": "https://bb16studio.com/hgq.html",
+      "icon": "https://bb16studio.com/assets/apps/hgq-logo-192.webp",
+      "platform": "Android",
+      "players": "Solo or up to 4 players, private rooms or matchmaking",
+      "premium": "Optional: 3,99 € per month or 24,99 € per year (French reference prices); no more forced ads, Hegos x2 in ranked games, 1 free joker per day, 126 premium avatars",
+      "features": [
+        "video game culture quiz",
+        "solo",
+        "multiplayer up to 4 players",
+        "jokers"
+      ],
+      "privacy": "Account required to play online; the HGQ policy covers account and game data, purchases, ads and third-party services",
+      "policy": "https://bb16studio.com/hgq-privacy.html",
+      "presentation": "https://bb16studio.com/assets/video/hgq/fortnite-solo-music-fr.mp4",
+      "media_kind": "RUNTIME_CAPTURE"
     }
   ]
 }

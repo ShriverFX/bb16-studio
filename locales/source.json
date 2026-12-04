@@ -220,8 +220,8 @@
       "index.html"
     ]
   },
-  "56ede0a4ad35": {
-    "source": "Préparez vos documents avec ConvertAir, protégez-les avec DocCipher. PeakSolo se prépare à compléter la suite pour votre activité.",
+  "356d20dab2e8": {
+    "source": "Préparez vos documents avec ConvertAir, protégez-les avec DocCipher. PeakSolo complète la suite pour votre activité.",
     "markup": true,
     "pages": [
       "index.html"
@@ -300,16 +300,8 @@
       "index.html"
     ]
   },
-  "9f2ade324b8d": {
-    "source": "Gestion d'activité en préparation : clients, documents et trésorerie.",
-    "markup": true,
-    "pages": [
-      "apps.html",
-      "index.html"
-    ]
-  },
-  "c737e49bff2d": {
-    "source": "Bientôt sur Android",
+  "052f6589fd5d": {
+    "source": "Gestion d'activité : clients, documents et trésorerie.",
     "markup": true,
     "pages": [
       "apps.html",
@@ -365,8 +357,8 @@
       "index.html"
     ]
   },
-  "2be46a599fc2": {
-    "source": "<strong>PeakSolo</strong><span>Piloter votre activité · en préparation</span>",
+  "478bf2f7c97f": {
+    "source": "<strong>PeakSolo</strong><span>Piloter votre activité</span>",
     "markup": true,
     "pages": [
       "apps.html",
@@ -418,8 +410,15 @@
       "index.html"
     ]
   },
-  "0e2d585e2f3f": {
-    "source": "<img class=\"app-icon hgq-icon\" src=\"/assets/apps/hgq-logo-192.webp\" alt=\"\" width=\"192\" height=\"212\" loading=\"lazy\"><a class=\"rate-name\" href=\"/hgq.html\">HGQ</a><span class=\"store-pending\">Bientôt sur Google Play</span>",
+  "272efea80cc3": {
+    "source": "<img class=\"app-icon\" src=\"/assets/apps/peaksolo-icon-192.webp\" alt=\"\" width=\"192\" height=\"192\" loading=\"lazy\"><a class=\"rate-name\" href=\"/peaksolo.html\">PeakSolo</a><a class=\"button store-button\" href=\"https://play.google.com/store/apps/details?id=com.bb16studio.peaksolo\" rel=\"noopener\">Noter PeakSolo sur Google Play</a>",
+    "markup": true,
+    "pages": [
+      "index.html"
+    ]
+  },
+  "915e0689cde0": {
+    "source": "<img class=\"app-icon hgq-icon\" src=\"/assets/apps/hgq-logo-192.webp\" alt=\"\" width=\"192\" height=\"212\" loading=\"lazy\"><a class=\"rate-name\" href=\"/hgq.html\">HGQ</a><a class=\"button store-button\" href=\"https://play.google.com/store/apps/details?id=com.hgq.app\" rel=\"noopener\">Noter HGQ sur Google Play</a>",
     "markup": true,
     "pages": [
       "index.html"
@@ -776,7 +775,8 @@
     "markup": true,
     "pages": [
       "convertair.html",
-      "doccipher.html"
+      "doccipher.html",
+      "peaksolo.html"
     ]
   },
   "f19bb4113daf": {
@@ -851,7 +851,8 @@
     "markup": true,
     "pages": [
       "convertair.html",
-      "doccipher.html"
+      "doccipher.html",
+      "peaksolo.html"
     ]
   },
   "c9be31677363": {
@@ -1052,7 +1053,8 @@
     "markup": true,
     "pages": [
       "convertair.html",
-      "doccipher.html"
+      "doccipher.html",
+      "peaksolo.html"
     ]
   },
   "e1691639179e": {
@@ -1067,7 +1069,8 @@
     "markup": true,
     "pages": [
       "convertair.html",
-      "doccipher.html"
+      "doccipher.html",
+      "peaksolo.html"
     ]
   },
   "a0a34298c5b3": {
@@ -1117,7 +1120,8 @@
     "source": "Résiliable à tout moment dans Google Play",
     "markup": true,
     "pages": [
-      "convertair.html"
+      "convertair.html",
+      "peaksolo.html"
     ]
   },
   "9e6aac8caa38": {
@@ -1146,7 +1150,8 @@
     "markup": true,
     "pages": [
       "convertair.html",
-      "doccipher.html"
+      "doccipher.html",
+      "peaksolo.html"
     ]
   },
   "695a22dad005": {
@@ -1228,7 +1233,8 @@
     "markup": true,
     "pages": [
       "convertair.html",
-      "doccipher.html"
+      "doccipher.html",
+      "peaksolo.html"
     ]
   },
   "70e9c02f96fc": {
@@ -3476,8 +3482,8 @@
       "doccipher-privacy.html"
     ]
   },
-  "1184e1a02305": {
-    "source": "PeakSolo : un projet de gestion d’activité complémentaire à ConvertAir et DocCipher, en préparation.",
+  "ded14517b217": {
+    "source": "PeakSolo : gestion d’activité complémentaire à ConvertAir et DocCipher, disponible sur Google Play.",
     "markup": false,
     "pages": [
       "peaksolo.html"
@@ -3497,43 +3503,22 @@
       "peaksolo.html"
     ]
   },
-  "a51d6e4ad2b4": {
-    "source": "PeakSolo se prépare à réunir clients, documents et trésorerie dans une expérience cohérente avec ConvertAir et DocCipher.",
+  "0a32f3544b8b": {
+    "source": "PeakSolo réunit clients, documents et trésorerie dans une expérience cohérente avec ConvertAir et DocCipher.",
     "markup": true,
     "pages": [
       "peaksolo.html"
     ]
   },
-  "30c4bf7ecfb8": {
-    "source": "<span class=\"status pending\">Bientôt sur Android</span>",
+  "12cac5e585d0": {
+    "source": "Télécharger PeakSolo sur Google Play",
     "markup": true,
     "pages": [
       "peaksolo.html"
     ]
   },
-  "ec5671fcd024": {
-    "source": "Présentation du projet : aucune disponibilité, conformité nationale ou date de sortie n'est annoncée.",
-    "markup": true,
-    "pages": [
-      "peaksolo.html"
-    ]
-  },
-  "5397913fbf83": {
-    "source": "Découvrir le projet",
-    "markup": true,
-    "pages": [
-      "peaksolo.html"
-    ]
-  },
-  "b8d43dcd8265": {
-    "source": "En préparation",
-    "markup": true,
-    "pages": [
-      "peaksolo.html"
-    ]
-  },
-  "b719654fa13d": {
-    "source": "Un projet, trois repères.",
+  "3f12dbb41546": {
+    "source": "Trois repères pour votre activité.",
     "markup": true,
     "pages": [
       "peaksolo.html"
@@ -3546,8 +3531,8 @@
       "peaksolo.html"
     ]
   },
-  "ed29a14eae54": {
-    "source": "Objectif : retrouver vos clients, devis et factures. Les formats et pays pris en charge seront précisés après validation.",
+  "e81b99cdf952": {
+    "source": "Suivez vos clients, devis et factures, et partagez vos PDF. PeakSolo ne transmet pas les factures à une plateforme agréée de facturation électronique.",
     "markup": true,
     "pages": [
       "peaksolo.html"
@@ -3560,8 +3545,8 @@
       "peaksolo.html"
     ]
   },
-  "a97b9fe2cc89": {
-    "source": "Objectif : comprendre les encaissements, dépenses et provisions que vous renseignez, sans les présenter comme un solde bancaire vérifié.",
+  "6c2c7718a2e5": {
+    "source": "Comprenez les encaissements, dépenses et provisions que vous renseignez. PeakSolo ne les présente pas comme un solde bancaire vérifié.",
     "markup": true,
     "pages": [
       "peaksolo.html"
@@ -3581,15 +3566,64 @@
       "peaksolo.html"
     ]
   },
-  "e584d2e662e8": {
-    "source": "Une promesse à vérifier avant la sortie.",
+  "1ab10abc86c5": {
+    "source": "Vos données restent toujours accessibles, avec ou sans Premium.",
     "markup": true,
     "pages": [
       "peaksolo.html"
     ]
   },
-  "85cc3e9d53d5": {
-    "source": "La cible est un traitement local des données métier, avec Google Play et RevenueCat pour les achats. La version en préparation contient encore des fonctions à vérifier ou retirer avant de promettre des connexions limitées aux achats.",
+  "814232a9198f": {
+    "source": "Jusqu'à 5 clients, 5 devis et 5 factures par mois",
+    "markup": true,
+    "pages": [
+      "peaksolo.html"
+    ]
+  },
+  "f8e9e61a7012": {
+    "source": "PDF avec la mention « Créé avec PeakSolo »",
+    "markup": true,
+    "pages": [
+      "peaksolo.html"
+    ]
+  },
+  "f2d4dcc55511": {
+    "source": "49,99 €<span class=\"plan-unit\">TTC par an</span>",
+    "markup": true,
+    "pages": [
+      "peaksolo.html"
+    ]
+  },
+  "f1dfa7277b86": {
+    "source": "Clients, devis et factures sans limite",
+    "markup": true,
+    "pages": [
+      "peaksolo.html"
+    ]
+  },
+  "658b9c76032a": {
+    "source": "PDF sans mention",
+    "markup": true,
+    "pages": [
+      "peaksolo.html"
+    ]
+  },
+  "d3fb8c3b715d": {
+    "source": "Conditions d’utilisation de PeakSolo",
+    "markup": true,
+    "pages": [
+      "peaksolo.html"
+    ]
+  },
+  "f2e5fdc668dc": {
+    "source": "Votre activité reste sur votre appareil.",
+    "markup": true,
+    "pages": [
+      "peaksolo.html"
+    ]
+  },
+  "ecf6d6850856": {
+    "source": "Clients, devis et factures sont conservés sur votre appareil, sans serveur métier BB16 Studio. Les achats Premium passent par Google Play et RevenueCat ; la politique détaille ces traitements.",
     "markup": true,
     "pages": [
       "peaksolo.html"
@@ -3603,27 +3637,6 @@
       "peaksolo.html"
     ]
   },
-  "bc8188c8ef8c": {
-    "source": "Avant la sortie.",
-    "markup": true,
-    "pages": [
-      "peaksolo.html"
-    ]
-  },
-  "e31123e4f6f1": {
-    "source": "Quel sera le prix de PeakSolo ?",
-    "markup": true,
-    "pages": [
-      "peaksolo.html"
-    ]
-  },
-  "56fc9ac3c58f": {
-    "source": "Les offres seront annoncées après leur création et leur vérification dans Google Play. Aucun tarif ni achat groupé n'est proposé ici.",
-    "markup": true,
-    "pages": [
-      "peaksolo.html"
-    ]
-  },
   "0343c9cfb6fd": {
     "source": "Où sont les captures de PeakSolo ?",
     "markup": true,
@@ -3633,13 +3646,6 @@
   },
   "5bf05f85b162": {
     "source": "Les captures des écrans validés seront ajoutées dans chaque langue. Cette présentation n'utilise pas de faux écran d'application.",
-    "markup": true,
-    "pages": [
-      "peaksolo.html"
-    ]
-  },
-  "558a7da9d4e5": {
-    "source": "Bientôt sur Google Play",
     "markup": true,
     "pages": [
       "peaksolo.html"

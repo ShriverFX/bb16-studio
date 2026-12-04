@@ -100,15 +100,21 @@ def ui(locale):
         if not isinstance(values.get(key),str) or not values[key].strip():raise ValueError('APP_PAGE_UI_EMPTY='+locale+':'+key)
     return values
 
-def hgq_early_access_url(config):
-    listing=product_pages.store_listing(config,'hgq')
-    return product_pages.play_url(listing['package']) if listing['early_access'] else None
+def store_url(config,app):
+    """Official Play listing of a published app; None while it is not published."""
+    listing=product_pages.store_listing(config,app)
+    return product_pages.play_url(listing['package']) if listing['published'] else None
+
+def hgq_store_url(config):
+    url=store_url(config,'hgq')
+    if not url:raise ValueError('HGQ_STORE_LISTING_REQUIRED')
+    return url
 
 def inject_hgq(tree,locale,config):
     for parent in i.walk(tree):
         for index, child in enumerate(parent.children):
             if isinstance(child,i.Node) and child.get('id')=='hgq-showcase':
-                fragment = (hgq_showcase.render(locale,hgq_early_access_url(config)).replace('src="assets/','src="/assets/')
+                fragment = (hgq_showcase.render(locale,hgq_store_url(config)).replace('src="assets/','src="/assets/')
                     .replace('poster="assets/','poster="/assets/').replace('href="assets/','href="/assets/'))
                 parent.children[index:index+1] = i.parse(fragment).children
                 return
@@ -142,14 +148,15 @@ def validate_pages(documents=None,config=None,*,html_root=None):
     Host HTML/media checks do not certify a device or native linguistic review.
     """
     if config is None:config=json.loads((ROOT/'site.config.json').read_text(encoding='utf-8'))
-    if any((config.get('store_listings',{}).get(app) or {}).get('published') is True for app in ('hgq','peaksolo')):
-        raise ValueError('APP_PAGE_UNRELEASED_REFERENCE_REQUIRED')
     html_root=Path(html_root) if html_root is not None else ROOT
     if documents is None:documents={name:(html_root/name).read_text(encoding='utf-8') for name in product_files()}
     missing=set(product_files())-set(documents)
     if missing:raise ValueError('APP_PAGE_ROUTES_MISSING='+','.join(sorted(missing)))
     base=config['base_path'];rows=[]
-    early_access_url=hgq_early_access_url(config)
+    # Each product page follows its own Play publication flag; HGQ and PeakSolo
+    # are both in production since 2026-12-04 (content/store-publication-reference.json).
+    store_urls={app:store_url(config,app) for app in ('hgq','peaksolo')}
+    store_sections={'hgq':('presentation','gameplay','noter'),'peaksolo':('presentation','prix')}
     for app in ('hgq','peaksolo'):
         for locale in page_locales(app):
             filename=app+'.html';name=filename if locale=='fr' else locale+'/'+filename
@@ -170,20 +177,26 @@ def validate_pages(documents=None,config=None,*,html_root=None):
             if {n.get('hreflang'):n.get('href') for n in links}!={code:base+(filename if code=='fr' else code+'/'+filename) for code in page_locales(app)} or len(links)!=len(page_locales(app)):
                 raise ValueError('APP_PAGE_PICKER_ROUTES='+name)
             if sum(n.get('aria-current')=='page' for n in links)!=1:raise ValueError('APP_PAGE_PICKER_CURRENT='+name)
-            store_url=early_access_url if app=='hgq' else None
-            status_class='status' if store_url else 'status pending'
+            url=store_urls[app]
+            status_class='status' if url else 'status pending'
             status=[n for n in nodes if n.tag=='span' and n.get('class') in ('status','status pending')]
-            if len(status)!=1 or status[0].get('class')!=status_class or re.search(r'\d[\d.,\s]*[€$£]|[€$£]\s*\d',text):
+            if len(status)!=1 or status[0].get('class')!=status_class:
                 raise ValueError('APP_PAGE_PRELAUNCH_BOUNDARY='+name)
             store_links=[n for n in nodes if n.tag=='a' and 'play.google.com/store/apps/details' in (n.get('href') or '')]
-            if store_url:
-                for section_id in ('presentation','gameplay'):
-                    section=next(n for n in nodes if n.get('id')==section_id)
-                    if sum(n in store_links and n.get('href')==store_url for n in i.walk(section))!=1:
-                        raise ValueError('APP_PAGE_EARLY_ACCESS_LINK='+name+':'+section_id)
-                if len(store_links)!=2 or status[0].inner()!=hgq_showcase.EARLY_ACCESS_COPY[locale][0]:
-                    raise ValueError('APP_PAGE_EARLY_ACCESS_LINK='+name)
-            elif store_links:
+            if url:
+                if any('store-pending' in (n.get('class') or '').split() for n in nodes):
+                    raise ValueError('APP_PAGE_STALE_PENDING='+name)
+                if any(n.get('href')!=url for n in store_links):
+                    raise ValueError('APP_PAGE_STORE_LINK='+name)
+                for section_id in store_sections[app]:
+                    section=next((n for n in nodes if n.get('id')==section_id),None)
+                    if section is None or sum(n in store_links for n in i.walk(section))!=1:
+                        raise ValueError('APP_PAGE_STORE_LINK='+name+':'+section_id)
+                if len(store_links)!=len(store_sections[app]):
+                    raise ValueError('APP_PAGE_STORE_LINK='+name)
+                if app=='hgq' and status[0].inner()!=hgq_showcase.STORE_COPY[locale][0]:
+                    raise ValueError('APP_PAGE_STORE_STATUS='+name)
+            elif store_links or re.search(r'\d[\d.,\s]*[€$£]|[€$£]\s*\d',text):
                 raise ValueError('APP_PAGE_PRELAUNCH_BOUNDARY='+name)
             if app=='hgq' and any(re.search(r'/hgq/(connexion|inscription|compte)\.', n.get(attr) or '')
                                  for n in nodes for attr in ('src','poster','data-src','href')):

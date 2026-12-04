@@ -255,7 +255,7 @@ PRODUCTS: dict[str, dict] = {
         "icon_size": (192, 212),
         "eyebrow": "Quiz multijoueur · Android",
         "lede": "Hard Gamer Quiz : des duels en temps réel sur la culture jeu vidéo. Créez une partie, affrontez un joueur, comparez vos scores.",
-        "status": "Bientôt sur Android",
+        "status": "Disponible sur Google Play",
         "points": ["Duels en temps réel", "Mode solo", "Amis, profils et classements"],
         "hero": ("assets/screens/hgq/connexion.webp", "Écran d'accueil de Hard Gamer Quiz : se connecter ou s'inscrire"),
         "tour_title": "Une question. Deux joueurs. Un gagnant.",
@@ -272,7 +272,7 @@ PRODUCTS: dict[str, dict] = {
         ],
         "also": ["Amis et recherche de joueurs.", "Profil, historique des parties et statistiques.", "Classements.", "Suppression du compte depuis les paramètres de l'application."],
         "soon": None,
-        "pricing_intro": "Une formule Premium est prévue. Son contenu sera détaillé à la sortie.",
+        "pricing_intro": f"HGQ Premium : {reference_price('hgq', 'monthly')} par mois ou {reference_price('hgq', 'annual')} par an.",
         "plans": [],
         "privacy": [
             ("Un compte, et c'est tout", "HGQ utilise un compte (email ou Google), vos statistiques de jeu et vos amis pour faire fonctionner les parties en ligne."),
@@ -281,10 +281,9 @@ PRODUCTS: dict[str, dict] = {
         ],
         "privacy_link": ("hgq-account-deletion.html", "Supprimer un compte HGQ"),
         "faq": [
-            ("Quand HGQ sera-t-il disponible ?", "Bientôt sur Android. Le lien Google Play apparaîtra sur cette page dès la publication."),
-            ("Faut-il un compte ?", "Oui : il porte vos statistiques, vos amis et vos classements. La connexion se fait par email ou avec Google."),
-            ("Que contiendra Premium ?", "Le contenu et les offres seront précisés après leur validation, à la sortie."),
-            ("Comment supprimer mon compte ?", "Depuis l'application : Paramètres, Mon compte, Supprimer mon compte. La page Suppression de compte explique la marche à suivre si vous n'avez plus accès."),
+            # Rendered by hgq_body() in the page's own voice (tutoiement).
+            ("Comment installer HGQ ?", "Ouvre la fiche Google Play sur ton appareil Android compatible, puis installe le jeu."),
+            ("Que comprend HGQ Premium ?", f"{reference_price('hgq', 'monthly')} par mois ou {reference_price('hgq', 'annual')} par an, prix de référence en France : plus aucune pub imposée, Hegos ×2 en partie classée, 1 joker offert par jour et 126 avatars premium. Le prix affiché par Google Play fait foi."),
         ],
         "captures_note": "Découvrez les écrans de connexion et de création de compte.",
     },
@@ -304,7 +303,6 @@ def store_listing(config: dict, key: str) -> dict:
     return {
         "package": listing["package"],
         "published": listing.get("published") is True,
-        "early_access": listing.get("early_access") is True,
     }
 
 
@@ -380,10 +378,13 @@ def rating_section(key: str, config: dict) -> str:
 
 
 def home_rating_section(config: dict) -> str:
+    import suite_pages  # Lazy: suite_pages imports this module.
     rows = []
     for key, product in PRODUCTS.items():
         name = product["name"]
         rows.append(f'<li class="rate-row">{icon_tag(key)}<a class="rate-name" href="{key}.html">{name}</a>{store_button(key, config)}</li>')
+    # PeakSolo has no PRODUCTS entry; suite order: ConvertAir, DocCipher, PeakSolo, then HGQ.
+    rows.insert(2, '<li class="rate-row"><img class="app-icon" src="assets/apps/peaksolo-icon-192.webp" alt="" width="192" height="192" loading="lazy"><a class="rate-name" href="peaksolo.html">PeakSolo</a>' + suite_pages.peaksolo_store_button(config, verb="rate") + '</li>')
     return f'''<section class="section" id="noter"><div class="container"><details class="rating-disclosure"><summary>Votre avis nous fait avancer.</summary><div class="section-head"><p class="eyebrow">Notez-nous sur le Store</p><p>Une note sur Google Play aide d'autres personnes à trouver nos applications. Un avis honnête, rien en échange : pas de parrainage, pas de récompense. Chaque lien apparaît dès que l'application est publiée.</p></div><ul class="rate-list">{"".join(rows)}</ul></details></div></section>'''
 
 
@@ -509,15 +510,11 @@ def product_body(key: str, config: dict) -> str:
 
 
 def hgq_body(config: dict) -> str:
-    early_access = store_listing(config, "hgq")["early_access"]
-    availability = (
-        "<details class=\"faq-item\"><summary>Comment essayer HGQ ?</summary><p>Ouvre la fiche Google Play sur ton appareil Android compatible pour rejoindre l’accès anticipé.</p></details>"
-        if early_access else
-        "<details class=\"faq-item\"><summary>Quand pourrai-je installer HGQ ?</summary><p>Le lien officiel Google Play sera ajouté après la publication. Aucune date de sortie n'est annoncée ici.</p></details>"
-    )
-    ratings = "" if early_access else rating_section("hgq", config)
-    faq_heading = "Jouer à HGQ" if early_access else "Avant la sortie."
+    if not store_listing(config, "hgq")["published"]:
+        raise ValueError("HGQ_STORE_LISTING_REQUIRED")
+    faq = "".join(f'<details class="faq-item"><summary>{escape(q)}</summary><p>{escape(a)}</p></details>' for q, a in PRODUCTS["hgq"]["faq"])
     return f'''<nav class="product-nav" aria-label="Dans cette page"><div class="container product-nav-inner"><a class="product-nav-name" href="#presentation">HGQ</a><div class="product-nav-links"><a href="#univers">L'univers</a><a href="#apercus">Aperçus</a><a href="#confidentialite">Confidentialité</a><a href="#faq">FAQ</a></div></div></nav>
 <div id="hgq-showcase"></div>
 <section class="section" id="confidentialite"><div class="container prose"><p class="eyebrow">Confidentialité et compte</p><h2>Les informations utiles avant de jouer.</h2><p>HGQ utilise des services en ligne. Ses politiques détaillent les données de compte et de jeu, les achats, les publicités et les services tiers.</p><div class="actions"><a class="button secondary" href="hgq-privacy.html">Lire la confidentialité HGQ</a><a class="button secondary" href="hgq-account-deletion.html">Lire la procédure de suppression du compte</a></div></div></section>
-<section class="section alt" id="faq"><div class="container faq"><p class="eyebrow">Questions fréquentes</p><h2>{faq_heading}</h2>{availability}<details class="faq-item"><summary>Où seront annoncés les modes et les offres ?</summary><p>Sur cette page et dans la fiche officielle de la version publiée. Aucun achat n'est proposé sur cette présentation.</p></details><p class="meta">Une question sur le projet ? <a href="support.html">Contacter le support BB16 Studio</a>.</p></div></section>{ratings}'''
+<section class="section alt" id="faq"><div class="container faq"><p class="eyebrow">Questions fréquentes</p><h2>Jouer à HGQ</h2>{faq}<p class="meta">Une question sur le projet ? <a href="support.html">Contacter le support BB16 Studio</a>.</p></div></section>
+{rating_section("hgq", config)}'''

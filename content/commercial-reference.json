@@ -22,5 +22,23 @@
     "status": "active",
     "expected_offering": "default"
   },
+  "hgq": {
+    "monthly_cents": 399,
+    "annual_cents": 2499,
+    "evidence_date": "2026-12-04",
+    "source": "Google Play Console, hgq_premium_monthly:monthly and hgq_premium_annual:annual, France EUR incl. VAT, active on 2026-12-04 (00_INBOX/REPRISE-CLAUDE-HGQ-TIKTOK-20261203.md, sections 17-18)",
+    "status": "active",
+    "premium_perks": ["no forced ads", "Hegos x2 in ranked games", "1 free joker per day", "126 premium avatars"]
+  },
+  "peaksolo": {
+    "annual_cents": 4999,
+    "free_clients": 5,
+    "free_quotes_per_month": 5,
+    "free_invoices_per_month": 5,
+    "evidence_date": "2026-12-04",
+    "source": "Google Play Console, peaksolo_premium_annual:annual, France EUR incl. VAT, active on 2026-12-04; free tier from build 1.0.12 (13) (00_INBOX/REPRISE-CLAUDE-HGQ-TIKTOK-20261203.md, sections 15 and 19)",
+    "status": "active",
+    "data_always_accessible": true
+  },
   "revenuecat_current_offering_live": "NOT_OBSERVED_BROWSER_DISCONNECTED"
 }

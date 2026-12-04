@@ -48,7 +48,7 @@ class SparseProductCatalogueTests(unittest.TestCase):
 
     def test_source_and_unknown_locale_fail_closed(self):
         config=build_site.read_config();sources=build_site.pages(dict(config,base_path='/'))
-        changed=dict(sources);changed['peaksolo.html']=changed['peaksolo.html'].replace('Un projet, trois repères.','Un projet modifié sans revue.')
+        changed=dict(sources);changed['peaksolo.html']=changed['peaksolo.html'].replace('Trois repères pour votre activité.','Un texte modifié sans revue.')
         with self.assertRaisesRegex(ValueError,'SOURCE_CHANGED'):app.frozen_sources(changed)
         with self.assertRaisesRegex(ValueError,'UNKNOWN_APP'):app.page_locales('other')
         with self.assertRaisesRegex(ValueError,'UNSUPPORTED_APP_PAGE'):
@@ -79,18 +79,33 @@ class SparseProductRouteMutationTests(unittest.TestCase):
             with self.subTest(error=error),self.assertRaisesRegex(ValueError,error):
                 app.validate_pages({**self.documents,'hgq.html':text},self.config)
 
-    def test_early_access_link_is_required_in_hero_and_gameplay_in_all_locales(self):
-        store_url = app.hgq_early_access_url(self.config)
-        for locale in app.page_locales('hgq'):
-            name = 'hgq.html' if locale == 'fr' else locale + '/hgq.html'
-            text = self.documents[name]
-            with self.subTest(locale=locale):
-                self.assertIn(app.hgq_showcase.EARLY_ACCESS_COPY[locale][1], text)
-                self.assertEqual(text.count(f'href="{store_url}"'), 2)
+    def test_store_links_are_required_in_every_hgq_and_peaksolo_locale(self):
+        sections = {'hgq': ('presentation', 'gameplay', 'noter'), 'peaksolo': ('presentation', 'prix')}
+        for key, ids in sections.items():
+            store_url = app.store_url(self.config, key)
+            self.assertTrue(store_url)
+            for locale in app.page_locales(key):
+                name = key + '.html' if locale == 'fr' else locale + '/' + key + '.html'
+                text = self.documents[name]
+                with self.subTest(app=key, locale=locale):
+                    self.assertEqual(text.count(f'href="{store_url}"'), len(ids))
+                    self.assertNotIn('store-pending', text)
+                    self.assertNotIn('status pending', text)
+                    if key == 'hgq':
+                        self.assertIn(app.hgq_showcase.STORE_COPY[locale][1], text)
         name = 'en/hgq.html'
+        store_url = app.store_url(self.config, 'hgq')
         changed = self.documents[name].replace(store_url, store_url + '.other', 1)
-        with self.assertRaisesRegex(ValueError, 'APP_PAGE_EARLY_ACCESS_LINK=' + name + ':presentation'):
+        with self.assertRaisesRegex(ValueError, 'APP_PAGE_STORE_LINK=' + name):
             app.validate_pages({**self.documents, name: changed}, self.config)
+        name = 'he/peaksolo.html'
+        changed = self.documents[name].replace('</main>', '<p class="store-pending">pending</p></main>')
+        with self.assertRaisesRegex(ValueError, 'APP_PAGE_STALE_PENDING=' + name):
+            app.validate_pages({**self.documents, name: changed}, self.config)
+        unpublished = copy.deepcopy(self.config)
+        unpublished['store_listings']['peaksolo']['published'] = False
+        with self.assertRaisesRegex(ValueError, 'APP_PAGE_PRELAUNCH_BOUNDARY='):
+            app.validate_pages(self.documents, unpublished)
 
     def test_hgq_showcase_has_no_unverified_video_or_account_media(self):
         for locale in app.page_locales('hgq'):

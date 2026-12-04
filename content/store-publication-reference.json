@@ -18,16 +18,30 @@
     },
     "hgq": {
       "package": "com.hgq.app",
-      "published": false,
-      "early_access": true,
-      "public_version": "2.11.15+289",
+      "published": true,
+      "public_version": "2.11.18+292",
       "public_url": "https://play.google.com/store/apps/details?id=com.hgq.app",
-      "public_checked_on": "2026-12-02",
-      "last_publication_on": "2026-11-20",
-      "console_checked_on": "2026-12-02",
+      "public_checked_on": "2026-12-04",
+      "last_publication_on": "2026-12-04",
+      "console_checked_on": "2026-12-04",
+      "production_countries": 178,
       "evidence": [
-        "00_INBOX/hgq-lancement-20261202/CHECKPOINT.md",
+        "00_INBOX/REPRISE-CLAUDE-HGQ-TIKTOK-20261203.md (sections 18-20)",
         "https://play.google.com/store/apps/details?id=com.hgq.app"
+      ],
+      "runtime_qualification": "NOT_CERTIFIED_BY_THIS_REFERENCE"
+    },
+    "peaksolo": {
+      "package": "com.bb16studio.peaksolo",
+      "published": true,
+      "public_version": "1.0.12+13",
+      "public_url": "https://play.google.com/store/apps/details?id=com.bb16studio.peaksolo",
+      "public_checked_on": "2026-12-04",
+      "last_publication_on": "2026-12-04",
+      "console_checked_on": "2026-12-04",
+      "evidence": [
+        "00_INBOX/REPRISE-CLAUDE-HGQ-TIKTOK-20261203.md (section 19)",
+        "https://play.google.com/store/apps/details?id=com.bb16studio.peaksolo"
       ],
       "runtime_qualification": "NOT_CERTIFIED_BY_THIS_REFERENCE"
     },

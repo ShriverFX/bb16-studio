@@ -26,8 +26,11 @@
     },
     "hgq": {
       "package": "com.hgq.app",
-      "published": false,
-      "early_access": true
+      "published": true
+    },
+    "peaksolo": {
+      "package": "com.bb16studio.peaksolo",
+      "published": true
     }
   }
 }

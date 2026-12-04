@@ -7,13 +7,14 @@ PAD_COLORS = ("blue", "green", "yellow", "red")
 PAD_MEDIA = tuple(f"assets/apps/hgq-pad-{color}.webp" for color in PAD_COLORS)
 ANSWERS = ("Shigeru Miyamoto", "Markus Persson", "Hideo Kojima", "Gabe Newell")
 
-EARLY_ACCESS_COPY = {
-    "fr": ("Accès anticipé sur Android", "Essayer sur Google Play"),
-    "en": ("Early access on Android", "Try it on Google Play"),
-    "es": ("Acceso anticipado en Android", "Probar en Google Play"),
-    "pt": ("Acesso antecipado no Android", "Experimentar no Google Play"),
-    "ja": ("Android版 早期アクセス", "Google Playで試す"),
-    "ko": ("Android 앞서 해보기", "Google Play에서 체험하기"),
+# Production listing on Google Play (verified 2026-12-04): status and install button.
+STORE_COPY = {
+    "fr": ("Disponible sur Google Play", "Télécharger sur Google Play"),
+    "en": ("Available on Google Play", "Get it on Google Play"),
+    "es": ("Disponible en Google Play", "Descargar en Google Play"),
+    "pt": ("Disponível no Google Play", "Transferir no Google Play"),
+    "ja": ("Google Play で公開中", "Google Play でダウンロード"),
+    "ko": ("Google Play에서 이용 가능", "Google Play에서 다운로드"),
 }
 
 WARMUP_COPY = {
@@ -30,7 +31,7 @@ COPY = {
     "fr": (
         "Tu connais les jeux.", "Prouve-le.",
         "Reconnais les jeux, les créateurs et les univers qui ont marqué l’histoire du jeu vidéo. Joue en solo ou défie tes amis.",
-        "En test sur Android", "Question d’échauffement",
+        "Question d’échauffement",
         "Qui est crédité comme le créateur original de Minecraft ?", "Bonne réponse", "Réessaie",
         "Les crédits officiels attribuent la création originale à Markus Persson.", "Crédits officiels",
         "À chacun son défi", "Solo", "Affûte tes connaissances à ton rythme.",
@@ -40,7 +41,7 @@ COPY = {
     "en": (
         "You know the games.", "Prove it.",
         "Recognize the games, creators and worlds that shaped gaming history. Play solo or challenge your friends.",
-        "In testing on Android", "Warm-up question",
+        "Warm-up question",
         "Who is credited as the original creator of Minecraft?", "Correct", "Try again",
         "The official credits name Markus Persson as the original creator.", "Official credits",
         "Pick your challenge", "Solo", "Sharpen your knowledge at your own pace.",
@@ -50,7 +51,7 @@ COPY = {
     "es": (
         "Conoces los juegos.", "Demuéstralo.",
         "Reconoce los juegos, creadores y mundos que marcaron la historia del videojuego. Juega en solitario o reta a tus amigos.",
-        "En pruebas para Android", "Pregunta de calentamiento",
+        "Pregunta de calentamiento",
         "¿Quién figura en los créditos como creador original de Minecraft?", "Respuesta correcta", "Inténtalo de nuevo",
         "Los créditos oficiales atribuyen la creación original a Markus Persson.", "Créditos oficiales",
         "Elige tu reto", "Solitario", "Pon a punto tus conocimientos a tu ritmo.",
@@ -60,7 +61,7 @@ COPY = {
     "pt": (
         "Conheces os jogos.", "Prova-o.",
         "Reconhece os jogos, os criadores e os mundos que marcaram a história dos videojogos. Joga a solo ou desafia os teus amigos.",
-        "Em testes no Android", "Pergunta de aquecimento",
+        "Pergunta de aquecimento",
         "Quem aparece nos créditos como criador original de Minecraft?", "Resposta certa", "Tenta de novo",
         "Os créditos oficiais atribuem a criação original a Markus Persson.", "Créditos oficiais",
         "Escolhe o teu desafio", "Solo", "Treina os teus conhecimentos ao teu ritmo.",
@@ -70,7 +71,7 @@ COPY = {
     "ja": (
         "そのゲームの知識を、", "いざ勝負。",
         "ゲームの歴史を彩った作品、クリエイター、世界を思い出そう。ひとりで遊ぶのも、友達と競うのも自由。",
-        "Android版 テスト中", "ウォーミングアップ問題",
+        "ウォーミングアップ問題",
         "Minecraftのオリジナル制作者としてクレジットされているのは誰？", "正解", "もう一度",
         "公式クレジットではMarkus Perssonがオリジナル制作者です。", "公式クレジット",
         "遊び方を選ぼう", "ソロ", "自分のペースで知識を磨こう。",
@@ -80,7 +81,7 @@ COPY = {
     "ko": (
         "게임 지식으로", "승부하세요.",
         "게임 역사에 한 획을 그은 작품, 개발자, 세계를 떠올려 보세요. 혼자 풀거나 친구와 대결할 수 있어요.",
-        "Android 버전 테스트 중", "몸풀기 문제",
+        "몸풀기 문제",
         "Minecraft의 최초 제작자로 크레딧에 이름을 올린 사람은 누구일까요?", "정답", "다시 도전",
         "공식 크레딧은 Markus Persson을 최초 제작자로 명시합니다.", "공식 크레딧",
         "도전 방식 고르기", "솔로", "내 속도에 맞춰 게임 지식을 쌓아 보세요.",
@@ -91,17 +92,16 @@ COPY = {
 
 
 def render(locale, store_url=None):
-    (first, second, lead, status, warmup, question, correct, retry, explanation, credits,
+    """Without a Play URL (fixtures only), no availability status or store button is shown."""
+    (first, second, lead, warmup, question, correct, retry, explanation, credits,
      modes, solo, solo_copy, multi, multi_copy, jokers, joker_copy) = map(escape, COPY[locale])
     play, replay, mute, unmute, won, lost, music = map(escape, WARMUP_COPY[locale])
-    watch_class = "button"
-    status_class = "status pending"
-    store_cta = ""
+    status_html, store_cta, watch_class = "", "", "button"
     if store_url:
-        status, label = map(escape, EARLY_ACCESS_COPY[locale])
-        status_class = "status"
-        watch_class = "button secondary"
+        status, label = map(escape, STORE_COPY[locale])
+        status_html = f'<p class="hero-status"><span class="status">{status}</span></p>'
         store_cta = f'<a class="button store-button" href="{escape(store_url)}" rel="noopener">{label}</a>'
+        watch_class = "button secondary"
     options = []
     for index, name in enumerate(ANSWERS):
         answer = f"<strong>{correct}</strong> {explanation} <a href='https://www.minecraft.net/fr-fr/credits'>{credits}</a>" if index == 1 else retry
@@ -117,7 +117,7 @@ def render(locale, store_url=None):
       <div class="hgq-identity"><img src="assets/apps/hgq-logo-192.webp" width="192" height="212" alt=""><p class="eyebrow">BB16 Studio · Hard Gamer Quiz</p></div>
       <h1><span>{first}</span><span>{second}</span></h1>
       <p class="lede">{lead}</p>
-      <p class="hero-status"><span class="{status_class}">{status}</span></p>
+      {status_html}
       <div class="actions">{store_cta}<a class="{watch_class}" href="#gameplay">{escape(hgq_runtime_media.COPY[locale]["watch"])}</a><a class="button secondary" href="#apercus">{escape(hgq_runtime_media.COPY[locale]["try"])}</a></div>
     </div>
     <div class="hgq-hero-film">{hgq_runtime_media.player("trailer", locale)}<p class="section-note">{escape(hgq_runtime_media.COPY[locale]["note"])}</p></div>

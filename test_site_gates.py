@@ -305,7 +305,8 @@ class SiteGateMutationTests(unittest.TestCase):
         )
         reference = json.loads(validate_site.PUBLICATION_REFERENCE.read_text(encoding="utf-8"))
         validate_site.validate_publication_reference(config, reference)
-        for key in ("convertair", "doccipher"):
+        self.assertEqual(validate_site.PRODUCTION_APPS, ("convertair", "doccipher", "hgq", "peaksolo"))
+        for key in validate_site.PRODUCTION_APPS:
             with self.subTest(key=key):
                 mutated = copy.deepcopy(config)
                 mutated["store_listings"][key]["published"] = False
@@ -313,17 +314,26 @@ class SiteGateMutationTests(unittest.TestCase):
                     SystemExit, f"PUBLICATION_STATE_MISMATCH={key}"
                 ):
                     validate_site.validate_publication_reference(mutated, reference)
-        for key in ("hgq", "peaksolo"):
-            with self.subTest(key=key):
+            with self.subTest(key=key, mutation="early_access_listing"):
                 mutated = copy.deepcopy(config)
-                mutated["store_listings"][key] = {"package": "com.example." + key, "published": True}
-                with self.assertRaisesRegex(SystemExit, f"COMING_SOON_MARKED_PUBLISHED={key}"):
+                mutated["store_listings"][key]["early_access"] = True
+                with self.assertRaisesRegex(SystemExit, f"UNVERIFIED_EARLY_ACCESS={key}"):
                     validate_site.validate_publication_reference(mutated, reference)
+            with self.subTest(key=key, mutation="early_access_reference"):
+                mutated = copy.deepcopy(reference)
+                mutated["applications"][key]["early_access"] = True
+                with self.assertRaisesRegex(SystemExit, f"PUBLICATION_REFERENCE_MISMATCH={key}"):
+                    validate_site.validate_publication_reference(config, mutated)
+        # An app without a dated production record cannot be marked published.
+        mutated = copy.deepcopy(config)
+        mutated["store_listings"]["nouvelle"] = {"package": "com.example.nouvelle", "published": True}
+        with self.assertRaisesRegex(SystemExit, "COMING_SOON_MARKED_PUBLISHED=nouvelle"):
+            validate_site.validate_publication_reference(mutated, reference)
 
     def test_publication_reference_cannot_promote_another_package_or_device_proof(self) -> None:
         config = json.loads((validate_site.SITE / "site.config.json").read_text(encoding="utf-8"))
         reference = json.loads(validate_site.PUBLICATION_REFERENCE.read_text(encoding="utf-8"))
-        for key in ("convertair", "doccipher"):
+        for key in validate_site.PRODUCTION_APPS:
             with self.subTest(key=key, mutation="missing"):
                 mutated = copy.deepcopy(reference)
                 del mutated["applications"][key]
@@ -343,17 +353,18 @@ class SiteGateMutationTests(unittest.TestCase):
     def test_available_status_belongs_to_each_card_and_hero(self) -> None:
         config = json.loads((validate_site.SITE / "site.config.json").read_text(encoding="utf-8"))
         texts = {page: (validate_site.SITE / page).read_text(encoding="utf-8")
-                 for page in ("index.html", "apps.html", "convertair.html", "doccipher.html")}
+                 for page in ("index.html", "apps.html", "convertair.html", "doccipher.html", "peaksolo.html", "hgq.html")}
         validate_site.validate_availability_markup(texts, config["store_listings"])
         needle = '<p class="meta">Disponible sur Google Play</p>'
         for page in ("index.html", "apps.html"):
             text = texts[page]
-            self.assertEqual(text.count(needle), 2)
+            self.assertEqual(text.count(needle), 3)
+            self.assertNotIn("Bientôt sur Android", text)
             last = text.rfind(needle)
             edited = text[:last] + '<p class="meta">Bientôt sur Android</p>' + text[last + len(needle):]
-            with self.subTest(page=page), self.assertRaisesRegex(SystemExit, f"MISSING_PRODUCT_AVAILABILITY={page}:doccipher"):
+            with self.subTest(page=page), self.assertRaisesRegex(SystemExit, f"MISSING_PRODUCT_AVAILABILITY={page}:peaksolo"):
                 validate_site.validate_availability_markup({**texts, page: edited}, config["store_listings"])
-        for key in ("convertair", "doccipher"):
+        for key in ("convertair", "doccipher", "peaksolo", "hgq"):
             page = key + ".html"
             edited = texts[page].replace('<span class="status">Disponible sur Google Play</span>',
                                          '<span class="status pending">Disponible sur Google Play</span>')
@@ -361,23 +372,38 @@ class SiteGateMutationTests(unittest.TestCase):
             with self.subTest(key=key), self.assertRaisesRegex(SystemExit, "MISSING_PRODUCT_AVAILABILITY=" + page):
                 validate_site.validate_availability_markup({**texts, page: edited}, config["store_listings"])
 
-    def test_prelaunch_pages_reject_offers_store_links_and_missing_peak_privacy_boundaries(self) -> None:
-        hgq_url = "https://play.google.com/store/apps/details?id=com.hgq.app"
+    def test_published_app_pages_reject_unverified_offers_foreign_links_stale_copy_and_missing_peak_privacy_boundaries(self) -> None:
+        listings = json.loads((validate_site.SITE / "site.config.json").read_text(encoding="utf-8"))["store_listings"]
         texts = {
-            page: (validate_site.SITE / page).read_text(encoding="utf-8")
+            page: html.unescape((validate_site.SITE / page).read_text(encoding="utf-8"))
             for page in ("peaksolo.html", "peaksolo-privacy.html", "hgq.html")
         }
-        validate_site.validate_prelaunch_pages(texts, hgq_url)
-        for page, text in texts.items():
+        validate_site.validate_published_app_pages(texts, listings)
+        for page in ("peaksolo.html", "hgq.html"):
+            text = texts[page]
+            own = "https://play.google.com/store/apps/details?id=" + listings[page[:-5]]["package"]
+            self.assertIn(f'href="{own}"', text)
+            for phrase in validate_site.PRODUCT_PRICES[page]:
+                self.assertIn(phrase, text)
             with self.subTest(page=page, mutation="price"):
-                with self.assertRaisesRegex(SystemExit, "UNVERIFIED_PRELAUNCH_OFFER=" + page):
-                    validate_site.validate_prelaunch_pages({**texts, page: text + "<p>9,99 €</p>"}, hgq_url)
-            with self.subTest(page=page, mutation="play_link"):
-                with self.assertRaisesRegex(SystemExit, "UNVERIFIED_PRELAUNCH_OFFER=" + page):
-                    validate_site.validate_prelaunch_pages(
+                with self.assertRaisesRegex(SystemExit, "UNVERIFIED_OFFER=" + page):
+                    validate_site.validate_published_app_pages({**texts, page: text + "<p>9,99 €</p>"}, listings)
+            with self.subTest(page=page, mutation="foreign_play_link"):
+                with self.assertRaisesRegex(SystemExit, "UNEXPECTED_STORE_LINK=" + page):
+                    validate_site.validate_published_app_pages(
                         {**texts, page: text + "https://play.google.com/store/apps/details?id=com.example"},
-                        hgq_url,
+                        listings,
                     )
+            with self.subTest(page=page, mutation="missing_play_link"):
+                with self.assertRaisesRegex(SystemExit, "UNEXPECTED_STORE_LINK=" + page):
+                    validate_site.validate_published_app_pages({**texts, page: text.replace(own, "")}, listings)
+            for phrase in ("Bientôt sur Google Play", "Accès anticipé sur Android", "En test sur Android", "version de test"):
+                with self.subTest(page=page, mutation=phrase):
+                    with self.assertRaisesRegex(SystemExit, "STALE_PRELAUNCH_COPY=" + page):
+                        validate_site.validate_published_app_pages({**texts, page: text + f"<p>{phrase}</p>"}, listings)
+        with self.assertRaisesRegex(SystemExit, "UNVERIFIED_POLICY_OFFER=peaksolo-privacy.html"):
+            validate_site.validate_published_app_pages(
+                {**texts, "peaksolo-privacy.html": texts["peaksolo-privacy.html"] + "<p>9,99 €</p>"}, listings)
 
         for phrase in (
             'BB16 Studio',
@@ -399,9 +425,9 @@ class SiteGateMutationTests(unittest.TestCase):
             with self.subTest(page="peaksolo-privacy.html", phrase=phrase):
                 edited = texts["peaksolo-privacy.html"].replace(phrase, "")
                 with self.assertRaisesRegex(SystemExit, "PEAKSOLO_MISSING_BOUNDARY=" + phrase):
-                    validate_site.validate_prelaunch_pages(
+                    validate_site.validate_published_app_pages(
                         {**texts, "peaksolo-privacy.html": edited},
-                        hgq_url,
+                        listings,
                     )
 
     def test_export_target_is_exactly_site_directory(self) -> None:
