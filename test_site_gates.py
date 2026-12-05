@@ -544,5 +544,67 @@ class SiteGateMutationTests(unittest.TestCase):
             self.assertEqual(unexpected.read_text(encoding="utf-8"), "preserve")
 
 
+
+class PressPageGateTests(unittest.TestCase):
+    """Per-app press sheets: exported, listed, linked and bounded."""
+
+    def setUp(self) -> None:
+        self.texts = {
+            name: (validate_site.SITE / name).read_text(encoding="utf-8")
+            for name in validate_site.PRESS_PAGES
+        }
+        self.hub = (validate_site.SITE / "presse.html").read_text(encoding="utf-8")
+        self.site_url = "https://bb16studio.com"
+
+    def check(self, texts=None, hub=None) -> None:
+        validate_site.validate_press_pages(texts or self.texts, hub or self.hub, self.site_url, "/")
+
+    def test_press_pages_are_exported_listed_and_valid(self) -> None:
+        self.check()
+        names = {
+            path.relative_to(export_site.SITE).as_posix()
+            for path in export_site.publication_files()
+        }
+        sitemap = (validate_site.SITE / "sitemap.xml").read_text(encoding="utf-8")
+        for page in validate_site.PRESS_PAGES:
+            with self.subTest(page=page):
+                self.assertIn(page, names)
+                self.assertIn(f"<loc>https://bb16studio.com/{page}</loc>", sitemap)
+
+    def test_press_pages_reject_missing_offer_wording(self) -> None:
+        for page, (_package, required) in validate_site.PRESS_PAGES.items():
+            for phrase in required:
+                edited = {**self.texts, page: self.texts[page].replace(phrase, "")}
+                edited[page] = edited[page].replace(html.escape(phrase), "")
+                with self.subTest(page=page, phrase=phrase), self.assertRaisesRegex(
+                    SystemExit, "PRESS_REQUIRED_TEXT_MISSING=" + page
+                ):
+                    self.check(edited)
+
+    def test_press_pages_reject_overclaims_tracking_and_personal_profiles(self) -> None:
+        for token in ("indétectable", "military", "utm_source=press", "googletagmanager",
+                      "Opérations illimitées", "https://www.linkedin.com/in/someone"):
+            for page in validate_site.PRESS_PAGES:
+                edited = {**self.texts, page: self.texts[page].replace("</main>", f"<p>{token}</p></main>")}
+                with self.subTest(page=page, token=token), self.assertRaisesRegex(
+                    SystemExit, "PRESS_FORBIDDEN_TEXT=" + page
+                ):
+                    self.check(edited)
+
+    def test_press_pages_reject_broken_links_and_missing_hub_entry(self) -> None:
+        page = "presse-doccipher.html"
+        store = "https://play.google.com/store/apps/details?id=com.bb16studio.doccipher"
+        cases = [
+            ({**self.texts, page: self.texts[page].replace(store, "https://example.com")}, self.hub, "PRESS_STORE_LINK_MISSING"),
+            ({**self.texts, page: self.texts[page].replace("mailto:bb16studio@gmail.com", "mailto:x@example.com")}, self.hub, "PRESS_CONTACT_MISSING"),
+            ({**self.texts, page: self.texts[page].replace("</main>", '<img src="/assets/missing.webp"></main>')}, self.hub, "PRESS_BAD_LOCAL_LINK"),
+            (self.texts, self.hub.replace('href="/presse-doccipher.html"', 'href="/doccipher.html"'), "PRESS_HUB_LINK_MISSING"),
+            ({k: v for k, v in self.texts.items() if k != page}, self.hub, "PRESS_PAGE_MISSING"),
+        ]
+        for texts, hub, error in cases:
+            with self.subTest(error=error), self.assertRaisesRegex(SystemExit, error):
+                validate_site.validate_press_pages(texts, hub, self.site_url, "/")
+
+
 if __name__ == "__main__":
     unittest.main()

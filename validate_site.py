@@ -652,6 +652,59 @@ def validate_custom_domain(config: dict) -> None:
         raise SystemExit("CUSTOM_DOMAIN_CNAME_MISMATCH")
 
 
+# Per-app press sheets (static sources, like presse.html). Each one must keep
+# the verified offer wording of its product page, its Store link, the studio
+# contact and its link from the press hub; promises stay bounded.
+PRESS_PAGES = {
+    "presse-convertair.html": ("com.bb16studio.convertair", [
+        "3 opérations par jour", "19,99 € par an", "49,99 € à vie au lancement, puis 59,99 €",
+        "« Créé avec ConvertAir »", "Google Play affiche le prix applicable avant l'achat"]),
+    "presse-doccipher.html": ("com.bb16studio.doccipher", [
+        "jusqu'à 15 documents", "19,99 €, paiement unique, pas d'abonnement", "AES-256-GCM",
+        "Argon2id", "24 mots", "n'est pas open source", "ne constitue pas un audit de sécurité indépendant",
+        "présentés sur la fiche Google Play"]),
+    "presse-peaksolo.html": ("com.bb16studio.peaksolo", [
+        "5 clients, 5 devis et 5 factures par mois", "« Créé avec PeakSolo »", "49,99 € TTC par an",
+        "Vos données restent toujours accessibles",
+        "ne transmet pas les factures à une plateforme agréée"]),
+}
+PRESS_FORBIDDEN = ("illimité", "unlimited", "linkedin.com/in/")
+
+
+def validate_press_pages(texts: dict[str, str], hub: str, site_url: str | None, base_path: str = "/") -> None:
+    for page, (package, required) in PRESS_PAGES.items():
+        text = texts.get(page)
+        if text is None:
+            raise SystemExit("PRESS_PAGE_MISSING=" + page)
+        if site_url:
+            canonical = re.search(r'<link rel="canonical" href="([^"]+)"', text)
+            if not canonical or canonical.group(1) != site_url.rstrip("/") + base_path + page:
+                raise SystemExit("PRESS_BAD_CANONICAL=" + page)
+        if f"https://play.google.com/store/apps/details?id={package}" not in text:
+            raise SystemExit("PRESS_STORE_LINK_MISSING=" + page)
+        if "mailto:bb16studio@gmail.com" not in text:
+            raise SystemExit("PRESS_CONTACT_MISSING=" + page)
+        if f'href="{base_path}{page}"' not in hub:
+            raise SystemExit("PRESS_HUB_LINK_MISSING=" + page)
+        plain = html.unescape(text)
+        missing = [phrase for phrase in required if phrase not in plain]
+        if missing:
+            raise SystemExit(f"PRESS_REQUIRED_TEXT_MISSING={page}:" + "|".join(missing))
+        lowered = plain.lower()
+        for token in OVERCLAIM_FORBIDDEN + REFERRAL_FORBIDDEN + TRACKER_FORBIDDEN + list(PRESS_FORBIDDEN):
+            if token.lower() in lowered:
+                raise SystemExit(f"PRESS_FORBIDDEN_TEXT={page}:" + token)
+        for phrase in STALE_PRELAUNCH_COPY:
+            if phrase in plain:
+                raise SystemExit(f"PRESS_STALE_PRELAUNCH_COPY={page}:" + phrase)
+        for link in re.findall(r'''(?:href|src|poster)="([^"#]+)"''', text):
+            if link.startswith(("mailto:", "https://", "http://")):
+                continue
+            relative = link[len(base_path):].split("?", 1)[0] or "index.html"
+            if not link.startswith(base_path) or not (SITE / relative).is_file():
+                raise SystemExit(f"PRESS_BAD_LOCAL_LINK={page}:" + link)
+
+
 def main() -> None:
     config = json.loads((SITE / "site.config.json").read_text(encoding="utf-8"))
     validate_custom_domain(config)
@@ -762,6 +815,12 @@ def main() -> None:
     if leaked:
         raise SystemExit("FORBIDDEN_PUBLIC_TEXT=" + ",".join(leaked))
     validate_products(config, base_path)
+    validate_press_pages(
+        {page: (SITE / page).read_text(encoding="utf-8") for page in PRESS_PAGES if (SITE / page).is_file()},
+        (SITE / "presse.html").read_text(encoding="utf-8"),
+        site_url,
+        base_path,
+    )
     for page in FEEDBACK_PAGES:
         validate_feedback_markup((SITE / page).read_text(encoding="utf-8"), page)
     print("SITE_VALIDATION_OK")
@@ -772,6 +831,7 @@ def main() -> None:
     print("UNIQUE_IDS_OK")
     print("PRIVACY_TEXT_OK")
     print(f"LOCAL_FEEDBACK_PAGES_OK={len(FEEDBACK_PAGES)}")
+    print(f"PRESS_PAGES_OK={len(PRESS_PAGES)}")
 
 
 if __name__ == "__main__":

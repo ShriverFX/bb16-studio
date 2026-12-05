@@ -34,6 +34,12 @@ une fiche structurée `presse.json` et la présentation DocCipher V2 française.
 Ces trois fichiers sont explicitement autorisés dans l'export. La page presse
 est une source statique autonome conservée lors du build ; elle distingue les
 visuels de présentation des enregistrements runtime sur appareil.
+Trois fiches presse par application, également statiques et bilingues, la
+complètent : `presse-convertair.html`, `presse-doccipher.html` et
+`presse-peaksolo.html`. `validate_site.py` (`validate_press_pages`) exige leur
+lien depuis `presse.html`, le lien Google Play, le contact studio, les formules
+d'offre vérifiées et refuse les promesses non bornées, le pistage et les profils
+personnels ; `test_site_gates.py` (`PressPageGateTests`) en teste les mutations.
 
 Site officiel statique de BB16 Studio, prévu pour GitHub Pages. Le site est
 généré sans dépendance externe par `build_site.py`. Il reste publiable depuis

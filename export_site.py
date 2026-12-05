@@ -58,6 +58,9 @@ ROOT_FILES = (
     "locale.js",
     "presse.html",
     "presse.json",
+    "presse-convertair.html",
+    "presse-doccipher.html",
+    "presse-peaksolo.html",
 ) + tuple(localized_files()) + tuple(extra_files())
 FONT_FILES = (
     "assets/fonts/manrope-regular.ttf",
