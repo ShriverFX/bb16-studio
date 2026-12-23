@@ -61,6 +61,8 @@ ROOT_FILES = (
     "presse-convertair.html",
     "presse-doccipher.html",
     "presse-peaksolo.html",
+    "defi.html",
+    "defi.js",
 ) + tuple(localized_files()) + tuple(extra_files())
 FONT_FILES = (
     "assets/fonts/manrope-regular.ttf",
@@ -70,6 +72,7 @@ FONT_FILES = (
 ASSET_FILES = tuple(sorted(set(CORE_ASSETS) | set(MEDIA_FILES) | set(localized_media()) | set(FONT_FILES) | set(presentation_media()) | set(PAD_MEDIA) | set(HGQ_RUNTIME_MEDIA) | set(HGQ_WARMUP_MEDIA) | {
     "assets/branding/convertair-share.jpg",
     "assets/branding/press-share.jpg",
+    "assets/branding/defi-share.png",
     "assets/video/convertair/pt-BR/teaser.mp4",
     "assets/downloads/kit-brasil.zip",
 }))
