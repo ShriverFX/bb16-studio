@@ -63,6 +63,9 @@ ROOT_FILES = (
     "presse-peaksolo.html",
     "defi.html",
     "defi.js",
+    "defi-fr.js",
+    "defi-en.js",
+    "daily.html",
 ) + tuple(localized_files()) + tuple(extra_files())
 FONT_FILES = (
     "assets/fonts/manrope-regular.ttf",
@@ -73,6 +76,7 @@ ASSET_FILES = tuple(sorted(set(CORE_ASSETS) | set(MEDIA_FILES) | set(localized_m
     "assets/branding/convertair-share.jpg",
     "assets/branding/press-share.jpg",
     "assets/branding/defi-share.png",
+    "assets/branding/daily-share.png",
     "assets/video/convertair/pt-BR/teaser.mp4",
     "assets/downloads/kit-brasil.zip",
 }))

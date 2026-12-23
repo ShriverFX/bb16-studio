@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#0b1020">
+<title>Hard Gamer Quiz Daily</title>
+<meta name="description" content="A daily video game quiz. 10 questions, the same for everyone, new every day. Free, no sign-up.">
+<link rel="canonical" href="https://bb16studio.com/daily.html">
+<link rel="alternate" hreflang="fr" href="https://bb16studio.com/defi.html"><link rel="alternate" hreflang="en" href="https://bb16studio.com/daily.html">
+<meta property="og:type" content="website"><meta property="og:site_name" content="BB16 Studio"><meta property="og:title" content="10 video game questions. How many can you get?"><meta property="og:description" content="Hard Gamer Quiz Daily: the same questions for everyone, new every day. No sign-up."><meta property="og:url" content="https://bb16studio.com/daily.html"><meta property="og:image" content="https://bb16studio.com/assets/branding/daily-share.png"><meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/webp" href="/assets/apps/hgq-logo-192.webp">
+<style>
+@font-face{font-family:Manrope;src:url(/assets/fonts/manrope-regular.ttf);font-weight:400;font-display:swap}@font-face{font-family:Manrope;src:url(/assets/fonts/manrope-bold.ttf);font-weight:700;font-display:swap}
+:root{--bg:#0b1020;--card:#141b31;--line:#2b3558;--txt:#f4f7ff;--dim:#aab4d0;--blue:#38b6f1;--ok:#1f9d5b;--ko:#d23f4a}
+*{box-sizing:border-box}html{background:var(--bg)}body{margin:0;min-height:100vh;color:var(--txt);font:17px/1.5 Manrope,system-ui,sans-serif;background:radial-gradient(900px 420px at 50% -120px,#15376b 0,transparent 70%),var(--bg);display:flex;flex-direction:column}
+main{width:min(720px,100%);margin:0 auto;padding:18px 16px 40px;flex:1}
+header{width:min(720px,100%);margin:0 auto;padding:14px 16px 0;display:flex;align-items:center;gap:10px}header img{height:38px;width:auto}header a{color:var(--txt);text-decoration:none;font-weight:700}header button{margin-left:auto}
+h1{font-size:clamp(30px,8vw,46px);line-height:1.08;margin:26px 0 10px;letter-spacing:-.02em}h2{font-size:clamp(20px,5.4vw,27px);line-height:1.3;margin:14px 0 18px}p{margin:0 0 12px}.dim{color:var(--dim)}.small{font-size:14px}
+button,.btn{font:700 17px/1.2 Manrope,system-ui,sans-serif;border-radius:14px;border:2px solid transparent;padding:14px 20px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:8px;color:var(--txt);background:#202a49}
+.main{background:var(--blue);color:#04121d}button:focus-visible,.btn:focus-visible{outline:3px solid #fff;outline-offset:2px}.ghost{background:transparent;border-color:var(--line);font-size:14px;padding:8px 12px}
+.bar{height:8px;border-radius:9px;background:#202a49;overflow:hidden;margin:6px 0}.bar i{display:block;height:100%;background:var(--blue);width:100%}
+.top{display:flex;justify-content:space-between;color:var(--dim);font-weight:700;font-size:15px}
+.ans{display:grid;grid-template-columns:1fr 1fr;gap:12px}.ans button{min-height:92px;justify-content:flex-start;text-align:left;background:var(--card);border-color:var(--line);padding:12px 14px}.ans b{flex:none;width:32px;height:32px;border-radius:9px;background:#26325a;display:grid;place-items:center;font-size:15px}
+.ans button:hover:enabled{border-color:var(--blue)}.ans button:disabled{cursor:default;opacity:.55}.ans .ok{background:var(--ok);border-color:#5ee39d;opacity:1!important}.ans .ko{background:var(--ko);border-color:#ff9aa2;opacity:1!important}.ok b,.ko b{background:#0004}
+.exp{margin-top:16px;padding:14px 16px;border-radius:14px;background:var(--card);border:1px solid var(--line)}.exp button{margin-top:10px;width:100%}
+.score{font-size:clamp(64px,22vw,110px);font-weight:700;line-height:1;margin:16px 0 4px}.sq{font-size:clamp(18px,6.6vw,34px);letter-spacing:1px;white-space:nowrap;margin:12px 0 18px}.row{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0}.row>*{flex:1 1 150px}.app{margin-top:22px;padding:18px;border-radius:18px;background:var(--card);border:1px solid var(--line)}
+footer{text-align:center;color:var(--dim);font-size:13px;padding:16px}footer a{color:inherit}
+.stream main{width:min(1100px,100%)}.stream h2{font-size:clamp(28px,4vw,46px)}.stream .ans button{min-height:120px;font-size:clamp(20px,2.4vw,30px)}.stream .ans b{width:48px;height:48px;font-size:24px}
+@media(max-width:460px){.ans{gap:9px}.ans button{min-height:104px;font-size:15.5px;flex-direction:column;align-items:flex-start;padding:10px 12px}.ans b{width:28px;height:28px}}
+</style>
+</head>
+<body>
+<header><a href="/en/hgq.html"><img src="/assets/apps/hgq-logo-192.webp" alt="" width="35" height="38"></a><a href="/en/hgq.html">Hard Gamer Quiz</a><button class="ghost" id="mode" type="button" aria-pressed="false">Stream mode</button></header>
+<main id="app" aria-live="polite"><noscript>This challenge needs JavaScript.</noscript></main>
+<footer>A game by <a href="/en/">BB16 Studio</a>. No account, no tracking: your score stays in your browser.<br>Independent game, not affiliated with the publishers mentioned. <a href="/defi.html" lang="fr">Français</a></footer>
+<script src="/defi-en.js"></script><script src="/defi.js"></script>
+</body>
+</html>
