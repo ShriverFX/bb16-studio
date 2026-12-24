@@ -66,6 +66,12 @@ ROOT_FILES = (
     "defi-fr.js",
     "defi-en.js",
     "daily.html",
+    "daily-pt.html",
+    "defi-pt.js",
+    "daily-ja.html",
+    "defi-ja.js",
+    "daily-ko.html",
+    "defi-ko.js",
 ) + tuple(localized_files()) + tuple(extra_files())
 FONT_FILES = (
     "assets/fonts/manrope-regular.ttf",
@@ -77,6 +83,9 @@ ASSET_FILES = tuple(sorted(set(CORE_ASSETS) | set(MEDIA_FILES) | set(localized_m
     "assets/branding/press-share.jpg",
     "assets/branding/defi-share.png",
     "assets/branding/daily-share.png",
+    "assets/branding/daily-share-pt.png",
+    "assets/branding/daily-share-ja.png",
+    "assets/branding/daily-share-ko.png",
     "assets/video/convertair/pt-BR/teaser.mp4",
     "assets/downloads/kit-brasil.zip",
 }))
