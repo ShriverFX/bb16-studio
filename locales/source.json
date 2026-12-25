@@ -2161,6 +2161,13 @@
       "privacy.html"
     ]
   },
+  "c5f124d4493c": {
+    "source": "Les pages du défi du jour utilisent un compteur anonyme, sans cookie ni identifiant : il additionne les visites, les parties finies et les clics vers Google Play. Le service Abacus, qui tient ce compteur, reçoit l'adresse IP du visiteur comme tout site web ; il s'en sert pour limiter les abus et ne nous la transmet pas.",
+    "markup": true,
+    "pages": [
+      "privacy.html"
+    ]
+  },
   "1041e4a30ba2": {
     "source": "Retours des testeurs",
     "markup": true,
