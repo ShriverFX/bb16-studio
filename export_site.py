@@ -49,6 +49,7 @@ ROOT_FILES = (
     "peaksolo-terms.html",
     "product.js",
     "robots.txt",
+    ".well-known/security.txt",
     "sitemap.xml",
     "studio.html",
     "styles.css",

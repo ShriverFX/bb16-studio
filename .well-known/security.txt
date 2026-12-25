@@ -1,0 +1,7 @@
+# BB16 Studio: how to report a security problem in our apps or site.
+# Please include the app, its version and the steps. English or French.
+# Give us reasonable time to fix before publishing. No bug bounty is offered.
+Contact: mailto:bb16studio@gmail.com
+Expires: 2027-12-01T00:00:00.000Z
+Preferred-Languages: en, fr
+Canonical: https://bb16studio.com/.well-known/security.txt
