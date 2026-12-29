@@ -1,5 +1,5 @@
 // Défi du jour de Hard Gamer Quiz : les réponses et le score restent dans le navigateur.
-// Seul envoi : un compteur anonyme sans cookie (visites, parties finies, clics Play).
+// Seul envoi : un compteur anonyme sans cookie (visites, parties commencées et finies, clics Play).
 "use strict";
 (() => {
 const DEFIS = window.DEFIS, T = window.TXT, f = (s, v) => s.replace(/\{(\w)\}/g, (_, k) => v[k]);
@@ -21,32 +21,37 @@ const carres = () => res.map((r) => (r ? "🟩" : "🟥")).join("");
 const score = () => res.filter(Boolean).length;
 
 function accueil() {
+  q = 0; res = [];
+  if (!stream) { question(); return; } // la première question sert d'accueil : un clic de moins avant de jouer
   montrer(
     el("h1", { textContent: T.titre }),
     el("p", { className: "dim", textContent: f(T.intro, { n }) }),
-    el("p", { className: "dim", textContent: stream ? T.stream : f(T.regle, { t: TEMPS }) }),
-    el("div", { className: "row" }, el("button", { className: "main", textContent: T.jouer, onclick: () => { q = 0; res = []; question(); } })));
+    el("p", { className: "dim", textContent: T.stream }),
+    el("div", { className: "row" }, el("button", { className: "main", textContent: T.jouer, onclick: question })));
 }
 
 function question() {
   const [texte, choix, bon, info] = DEFIS[(n - 1) % DEFIS.length][q];
-  const barre = el("i"), reste = el("span", { textContent: stream ? "" : `${TEMPS} s` });
+  const premiere = q === 0 && !stream, chrono = !stream && !premiere;
+  const barre = el("i"), reste = el("span", { textContent: !chrono ? "" : `${TEMPS} s` });
   const boutons = choix.map((c, i) => el("button", { type: "button", onclick: () => repondre(i) }, el("b", { textContent: "ABCD"[i] }), el("span", { textContent: c })));
   const suite = el("div");
   let fini = false;
   function repondre(i) {
     if (fini) return;
-    fini = true; clearInterval(minuteur); res.push(i === bon);
+    fini = true; clearInterval(minuteur); if (premiere) compter("debut"); res.push(i === bon);
     boutons.forEach((b, j) => { b.disabled = true; if (j === bon) b.classList.add("ok"); else if (j === i) b.classList.add("ko"); });
     const b = el("button", { className: "main", textContent: q < 9 ? T.suivante : T.voir, onclick: () => { q += 1; if (q < 10) question(); else fin(true); } });
     suite.replaceChildren(el("div", { className: "exp" }, el("strong", { textContent: i === bon ? T.ok : i < 0 ? T.tard : T.ko }), info, b));
     b.focus({ preventScroll: true }); suite.scrollIntoView({ block: "nearest" });
   }
+  const tete = premiere ? [el("h1", { textContent: T.titre }), el("p", { className: "dim", textContent: `${f(T.intro, { n })} ${f(T.regle, { t: TEMPS })}` })] : [];
+  const pied = premiere ? [el("p", { className: "small dim lien" }, "Hard Gamer Quiz · ", el("a", { href: PLAY, textContent: T.play, onclick: () => compter("play") }))] : [];
   montrer(
-    el("div", { className: "top" }, el("span", { textContent: f(T.q, { n: q + 1 }) }), reste),
-    el("div", { className: "bar", hidden: stream }, barre),
-    el("h2", { textContent: texte }), el("div", { className: "ans" }, ...boutons), suite);
-  if (!stream) {
+    ...tete, el("div", { className: "top" }, el("span", { textContent: f(T.q, { n: q + 1 }) }), reste),
+    el("div", { className: "bar", hidden: !chrono }, barre),
+    el("h2", { textContent: texte }), el("div", { className: "ans" }, ...boutons), suite, ...pied);
+  if (chrono) {
     const debut = performance.now();
     minuteur = setInterval(() => {
       const t = TEMPS - (performance.now() - debut) / 1000;
